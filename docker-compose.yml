@@ -1,0 +1,30 @@
+# Local Infrastructure for Development
+# Run with: docker compose -f local-infra/docker-compose.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: github_dw-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: github_dw
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - etl-local
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  etl-local:
+    driver: bridge
